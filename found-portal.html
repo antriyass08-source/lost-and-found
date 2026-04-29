@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>found. — A discovery journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & TOKENS ─────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --void:#050508;--surface:#0b0b12;--card:#10101a;
+  --glass:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.07);
+  --border-hover:rgba(255,255,255,0.14);
+  --gold:#c9b67a;--gold-dim:rgba(201,182,122,0.18);--gold-glow:rgba(201,182,122,0.08);
+  --silver:#9eb8cc;--silver-dim:rgba(158,184,204,0.18);
+  --text:#f0ede8;--muted:rgba(240,237,232,0.42);--hint:rgba(240,237,232,0.22);
+  --red:#d97070;--red-dim:rgba(217,112,112,0.14);
+  --green:#7ec4a0;--green-dim:rgba(126,196,160,0.14);
+  --amber:#d4a043;--amber-dim:rgba(212,160,67,0.14);
+  --r:6px;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--void);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.6;overflow-x:hidden;min-height:100vh}
+::-webkit-scrollbar{width:2px}
+::-webkit-scrollbar-thumb{background:rgba(201,182,122,0.25);border-radius:2px}
+a{color:inherit;text-decoration:none}
+button{font-family:'DM Sans',sans-serif;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:'DM Sans',sans-serif}
+/* ── CANVAS ─────────────────────────────────────────────── */
+#canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+/* ── LAYOUT ─────────────────────────────────────────────── */
+.app{position:relative;z-index:1}
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+/* ── NAV ────────────────────────────────────────────────── */
+nav{position:fixed;top:0;left:0;right:0;z-index:90;padding:1.25rem 3rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid transparent;transition:border-color .4s,background .4s;backdrop-filter:blur(0)}
+nav.scrolled{border-bottom-color:var(--border);background:rgba(5,5,8,.75);backdrop-filter:blur(18px)}
+.nav-logo{font-family:'DM Serif Display',serif;font-style:italic;font-size:1.4rem;color:var(--gold);letter-spacing:-.01em}
+.nav-links{display:flex;align-items:center;gap:2rem}
+.nav-links a,.nav-links button{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:color .25s;background:none;border:none;padding:0}
+.nav-links a:hover,.nav-links button:hover,.nav-links a.active{color:var(--text)}
+.nav-notif{position:relative}
+.notif-badge{position:absolute;top:-4px;right:-6px;min-width:16px;height:16px;background:var(--red);border-radius:8px;font-size:.58rem;display:flex;align-items:center;justify-content:center;font-weight:500;display:none}
+.notif-badge.show{display:flex}
+.notif-dropdown{display:none;position:absolute;top:calc(100% + 12px);right:-12px;width:300px;background:#13131e;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:0 24px 48px rgba(0,0,0,.6)}
+.notif-dropdown.open{display:block}
+.notif-head{padding:.7rem 1rem;border-bottom:1px solid var(--border);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.notif-mark-read{font-size:.65rem;color:var(--gold);cursor:pointer}
+.notif-item{padding:.8rem 1rem;border-bottom:1px solid var(--border);font-size:.78rem;display:flex;gap:.6rem;align-items:flex-start}
+.notif-item:last-child{border-bottom:none}
+.notif-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:.35rem}
+.notif-dot.read{background:var(--hint)}
+.notif-msg{color:var(--muted);line-height:1.45}
+.notif-time{font-size:.65rem;color:var(--hint);margin-top:2px}
+.notif-empty{padding:1.5rem 1rem;text-align:center;font-size:.78rem;color:var(--hint)}
+/* ── HERO ───────────────────────────────────────────────── */
+#page-home{position:relative;overflow:hidden}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 8vw;position:relative;z-index:1}
+.hero-ch{font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);opacity:0;animation:fadeUp .9s .3s forwards}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(4.5rem,12vw,10.5rem);line-height:.92;letter-spacing:.02em;margin:1.2rem 0 1.8rem;opacity:0;animation:fadeUp .9s .55s forwards}
+.hero-title em{font-family:'DM Serif Display',serif;font-style:italic;color:var(--gold)}
+.hero-sub{font-size:1rem;color:var(--muted);max-width:440px;line-height:1.7;font-weight:300;opacity:0;animation:fadeUp .9s .8s forwards}
+.hero-cta{display:flex;gap:1rem;margin-top:2.5rem;opacity:0;animation:fadeUp .9s 1.05s forwards;flex-wrap:wrap}
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4rem;opacity:0;animation:fadeIn .9s 2s forwards}
+.hero-scroll span{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--hint)}
+.scroll-ticker{width:1px;height:44px;background:linear-gradient(var(--gold),transparent);animation:tickDown 2s ease-in-out infinite}
+@keyframes tickDown{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(1);opacity:0;transform-origin:bottom}}
+.hero-floats{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hf{position:absolute;font-size:.68rem;padding:.45rem .9rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.055);color:var(--hint);white-space:nowrap;backdrop-filter:blur(6px)}
+/* STATS */
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;z-index:1}
+.stat-block{padding:3.5rem 3rem;border-right:1px solid var(--border)}
+.stat-block:last-child{border-right:none}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:3.2rem;color:var(--gold);line-height:1}
+.stat-label{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:.25rem}
+/* DRIFTING ITEMS */
+.drift-section{padding:8rem 8vw;position:relative;z-index:1}
+.drift-head{font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:2rem}
+.drift-title{font-family:'DM Serif Display',serif;font-style:italic;font-size:clamp(2rem,5vw,3.8rem);line-height:1.1;max-width:680px;margin-bottom:4rem;color:var(--text)}
+.drift-items{display:flex;gap:1.5rem;flex-wrap:wrap}
+.drift-card{padding:1.2rem 1.5rem;background:var(--glass);border:1px solid var(--border);font-size:.82rem;color:var(--muted);transition:border-color .3s;animation:float var(--dur,7s) ease-in-out infinite;animation-delay:var(--del,0s)}
+.drift-card:hover{border-color:var(--border-hover)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* REUNION */
+.reunion-section{padding:8rem 8vw;border-top:1px solid var(--border);position:relative;z-index:1}
+.reunion-pair{display:flex;align-items:center;gap:3rem;margin-top:3rem;flex-wrap:wrap}
+.reunion-card{flex:1;min-width:220px;padding:1.8rem;background:var(--card);border:1px solid var(--border)}
+.reunion-label{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem}
+.reunion-name{font-family:'DM Serif Display',serif;font-size:1.4rem;margin-bottom:.3rem}
+.reunion-meta{font-size:.72rem;color:var(--hint)}
+.reunion-connector{display:flex;flex-direction:column;align-items:center;gap:.5rem;flex-shrink:0}
+.reunion-line{height:1px;width:50px;background:linear-gradient(90deg,var(--gold-dim),var(--gold),var(--gold-dim))}
+.reunion-score{font-family:'Bebas Neue',sans-serif;font-size:3.5rem;color:var(--gold);line-height:1}
+.reunion-pct{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+/* FOOTER CTA */
+.footer-cta{padding:8rem 8vw;text-align:center;border-top:1px solid var(--border);position:relative;z-index:1}
+.footer-cta h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,8vw,7rem);line-height:.95;margin-bottom:2rem}
+footer{padding:2rem 8vw;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:.7rem;color:var(--hint);position:relative;z-index:1}
+/* ── BUTTONS ────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.72rem 1.6rem;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;transition:all .25s;border-radius:2px}
+.btn-gold{background:var(--gold);color:#080808}
+.btn-gold:hover{background:#d9c68a;transform:translateY(-1px)}
+.btn-outline{border:1px solid rgba(201,182,122,.35);color:var(--gold)}
+.btn-outline:hover{background:var(--gold-dim);border-color:var(--gold)}
+.btn-ghost{border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--border-hover);color:var(--text)}
+.btn-danger{border:1px solid rgba(217,112,112,.3);color:var(--red)}
+.btn-danger:hover{background:var(--red-dim)}
+.btn-sm{padding:.45rem 1rem;font-size:.68rem}
+.btn-xs{padding:.3rem .7rem;font-size:.62rem;letter-spacing:.08em}
+/* ── DASHBOARD ──────────────────────────────────────────── */
+#page-dashboard{padding-top:6rem}
+.dash-wrap{padding:3rem 3.5rem 6rem;max-width:1300px;margin:0 auto}
+.dash-welcome{margin-bottom:3rem;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:1rem}
+.dash-title{font-family:'DM Serif Display',serif;font-style:italic;font-size:2.4rem;color:var(--text)}
+.dash-title span{color:var(--muted);font-style:normal;font-size:1.1rem;font-family:'DM Sans',sans-serif}
+/* SECTION HEADERS */
+.section-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.5rem}
+.section-hd h2{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.06em;color:var(--text)}
+.section-hd a,.section-hd button{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);background:none;border:none;cursor:pointer}
+.section-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;background:var(--gold-dim);border:1px solid rgba(201,182,122,.3);border-radius:10px;font-size:.65rem;color:var(--gold);margin-left:.6rem;font-weight:500}
+/* MATCH CARDS */
+.matches-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1px;background:var(--border);margin-bottom:3rem}
+.match-card{background:var(--void);padding:1.6rem;cursor:pointer;transition:background .25s;position:relative;overflow:hidden}
+.match-card:hover{background:var(--card)}
+.match-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,182,122,.035),transparent);pointer-events:none}
+.mc-label{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem}
+.mc-title{font-family:'DM Serif Display',serif;font-size:1.05rem;margin-bottom:.25rem;line-height:1.2}
+.mc-sub{font-size:.72rem;color:var(--muted);margin-bottom:1rem}
+.mc-score{display:flex;align-items:center;gap:.8rem}
+.mc-score-num{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--gold);line-height:1}
+.mc-score-bar{flex:1;height:2px;background:var(--border)}
+.mc-score-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));transition:width 1s .2s}
+.mc-reasons{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.8rem}
+.mc-reason{font-size:.6rem;padding:.2rem .55rem;border:1px solid var(--border);color:var(--hint);border-radius:2px}
+/* ITEM CARDS */
+.items-section{margin-bottom:3rem}
+.items-filters{display:flex;gap:.4rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.filter-btn{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;padding:.3rem .8rem;border:1px solid var(--border);color:var(--muted);border-radius:2px;transition:all .2s;background:none}
+.filter-btn.active,.filter-btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1px;background:var(--border)}
+.item-card{background:var(--void);padding:1.5rem;cursor:pointer;transition:background .25s;position:relative}
+.item-card:hover{background:var(--card)}
+.ic-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.8rem;gap:.5rem}
+.ic-title{font-family:'DM Serif Display',serif;font-size:1.1rem;line-height:1.2}
+.ic-meta{font-size:.7rem;color:var(--muted);margin-bottom:.8rem;display:flex;flex-wrap:wrap;gap:.3rem .8rem}
+.ic-meta span{display:flex;align-items:center;gap:.3rem}
+.ic-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.8rem}
+.ic-match{font-size:.68rem;color:var(--gold);display:flex;align-items:center;gap:.3rem}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .6rem;border-radius:2px;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500;flex-shrink:0}
+.badge-lost{background:var(--red-dim);color:var(--red);border:1px solid rgba(217,112,112,.25)}
+.badge-found{background:var(--green-dim);color:var(--green);border:1px solid rgba(126,196,160,.25)}
+.badge-searching{background:var(--silver-dim);color:var(--silver);border:1px solid rgba(158,184,204,.25)}
+.badge-matches{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(212,160,67,.25)}
+.badge-claimed{background:var(--green-dim);color:var(--green);border:1px solid rgba(126,196,160,.25)}
+.badge-closed{background:var(--glass);color:var(--hint);border:1px solid var(--border)}
+/* EMPTY STATES */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4.5rem 2rem;text-align:center;background:var(--void);border:1px dashed rgba(255,255,255,0.07)}
+.empty-icon{font-size:2.2rem;margin-bottom:1rem;opacity:.3;filter:grayscale(1)}
+.empty-label{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--hint);margin-bottom:.6rem}
+.empty-title{font-family:'DM Serif Display',serif;font-style:italic;font-size:1.6rem;color:var(--muted);margin-bottom:.5rem}
+.empty-desc{font-size:.82rem;color:var(--hint);max-width:360px;line-height:1.65;margin-bottom:1.8rem}
+.empty-actions{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
+.demo-btn-wrap{margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--border);font-size:.7rem;color:var(--hint)}
+.demo-btn-wrap button{color:var(--muted);text-decoration:underline;background:none;border:none;cursor:pointer;font-size:.7rem}
+.demo-btn-wrap button:hover{color:var(--text)}
+/* NEARBY */
+.nearby-section{margin-bottom:3rem}
+.nearby-map{background:var(--card);border:1px solid var(--border);height:180px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem}
+.map-label{font-size:.7rem;color:var(--hint);letter-spacing:.12em;text-transform:uppercase}
+.map-pin{position:absolute;width:8px;height:8px;background:var(--gold);border-radius:50%}
+.map-ring{position:absolute;border:1px solid rgba(201,182,122,.3);border-radius:50%;animation:mapRing 2.5s ease-out infinite}
+@keyframes mapRing{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(3)}}
+/* ── REPORT PAGE ────────────────────────────────────────── */
+#page-report{padding-top:5rem}
+.report-wrap{max-width:1100px;margin:0 auto;padding:4rem 3.5rem 6rem;display:grid;grid-template-columns:1fr 380px;gap:4rem}
+.step-indicator{display:flex;align-items:center;gap:.5rem;margin-bottom:2.5rem}
+.step-num{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.step-dots{display:flex;gap:.35rem}
+.step-dot{width:22px;height:3px;background:var(--border);border-radius:1px;transition:background .3s}
+.step-dot.done{background:rgba(201,182,122,.45)}
+.step-dot.active{background:var(--gold)}
+.report-step{display:none}
+.report-step.active{display:block;animation:fadeUp .4s}
+.step-title{font-family:'DM Serif Display',serif;font-style:italic;font-size:2rem;margin-bottom:.5rem}
+.step-sub{font-size:.82rem;color:var(--muted);margin-bottom:2.5rem;line-height:1.55}
+/* TYPE SELECT */
+.type-cards{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-bottom:2rem}
+.type-card{padding:2rem 1.5rem;background:var(--void);cursor:pointer;transition:background .25s;text-align:center}
+.type-card:hover,.type-card.selected{background:var(--card)}
+.type-card.selected{outline:1px solid rgba(201,182,122,.35)}
+.type-card-icon{font-size:1.8rem;margin-bottom:.7rem;opacity:.6}
+.type-card.selected .type-card-icon{opacity:1}
+.type-card-title{font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:.3rem}
+.type-card-desc{font-size:.74rem;color:var(--muted);line-height:1.5}
+/* FORM ELEMENTS */
+.form-group{margin-bottom:1.6rem}
+.form-label{display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.55rem}
+.form-label .req{color:var(--gold);margin-left:2px}
+.form-input,.form-select,.form-textarea{width:100%;background:rgba(255,255,255,.035);border:1px solid var(--border);color:var(--text);padding:.75rem 1rem;font-size:.88rem;outline:none;transition:border-color .25s;border-radius:2px}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:rgba(201,182,122,.45)}
+.form-input::placeholder{color:var(--hint)}
+.form-textarea{resize:vertical;min-height:90px;line-height:1.6}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(240,237,232,0.3)'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem;cursor:pointer}
+.form-select option{background:#13131e}
+.color-grid{display:flex;gap:.4rem;flex-wrap:wrap}
+.color-chip{padding:.3rem .75rem;border:1px solid var(--border);font-size:.7rem;color:var(--muted);cursor:pointer;border-radius:2px;transition:all .2s}
+.color-chip.selected{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+.form-nav{display:flex;justify-content:space-between;align-items:center;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+.cancel-link{font-size:.7rem;color:var(--hint);cursor:pointer;text-transform:uppercase;letter-spacing:.1em}
+.cancel-link:hover{color:var(--muted)}
+/* LIVE PREVIEW */
+.preview-wrap{position:sticky;top:6rem;height:fit-content}
+.preview-label{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--hint);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:1px solid var(--border)}
+.preview-card{background:var(--card);border:1px solid var(--border);padding:1.5rem;position:relative;overflow:hidden}
+.preview-card::before{content:'PREVIEW';position:absolute;top:-.5rem;right:1rem;font-size:.55rem;letter-spacing:.2em;color:var(--hint);background:var(--card);padding:0 .4rem}
+.preview-type{margin-bottom:1rem}
+.preview-title{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--text);min-height:1.6rem;margin-bottom:.3rem}
+.preview-cat{font-size:.72rem;color:var(--silver);min-height:1rem;margin-bottom:.7rem}
+.preview-desc{font-size:.78rem;color:var(--muted);line-height:1.6;min-height:2rem;margin-bottom:.9rem}
+.preview-colors{display:flex;gap:.4rem;flex-wrap:wrap;min-height:1.2rem;margin-bottom:.7rem}
+.preview-color-chip{font-size:.6rem;padding:.15rem .5rem;background:var(--gold-dim);border:1px solid rgba(201,182,122,.2);color:var(--gold);border-radius:2px}
+.preview-meta{font-size:.7rem;color:var(--hint);display:flex;gap:1rem;flex-wrap:wrap}
+/* ── MATCH PAGE ─────────────────────────────────────────── */
+#page-match{padding-top:5rem}
+.match-wrap{max-width:1000px;margin:0 auto;padding:4rem 3.5rem 6rem}
+.match-page-head{margin-bottom:3rem}
+.match-ch{font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+.match-page-title{font-family:'DM Serif Display',serif;font-style:italic;font-size:2.8rem;line-height:1.1;margin-bottom:.4rem}
+.match-page-sub{font-size:.85rem;color:var(--muted)}
+/* MATCH DETAIL */
+.match-detail{background:var(--card);border:1px solid var(--border);padding:2.5rem;margin-bottom:2rem;position:relative}
+.match-pair-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:2rem;align-items:center;margin-bottom:2.5rem}
+.match-item-side{padding:1.5rem;background:var(--void);border:1px solid var(--border)}
+.mis-type{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+.mis-title{font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:.3rem}
+.mis-sub{font-size:.72rem;color:var(--hint)}
+.match-center{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.mc-line{height:1px;width:40px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.mc-big-score{font-family:'Bebas Neue',sans-serif;font-size:3.2rem;color:var(--gold);line-height:1}
+.mc-pct-label{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.score-breakdown{border-top:1px solid var(--border);padding-top:1.8rem;margin-bottom:1.8rem}
+.sb-row{display:flex;align-items:center;gap:1rem;margin-bottom:.8rem;font-size:.78rem}
+.sb-key{color:var(--muted);width:140px;flex-shrink:0}
+.sb-bar{flex:1;height:2px;background:var(--border)}
+.sb-fill{height:100%;transition:width 1.2s .3s}
+.sb-val{width:36px;text-align:right;color:var(--gold);font-size:.75rem}
+.match-actions{display:flex;gap:1rem;flex-wrap:wrap}
+/* ── CLAIM PAGE ─────────────────────────────────────────── */
+#page-claim{padding-top:5rem}
+.claim-wrap{max-width:680px;margin:0 auto;padding:4rem 3.5rem 6rem}
+.claim-ch{font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+.claim-main-title{font-family:'DM Serif Display',serif;font-style:italic;font-size:2.6rem;margin-bottom:.5rem;line-height:1.1}
+.claim-main-sub{font-size:.85rem;color:var(--muted);margin-bottom:3rem}
+.claim-step-wrap{min-height:300px}
+.claim-step{display:none}
+.claim-step.active{display:block;animation:fadeUp .4s}
+.claim-question{font-family:'DM Serif Display',serif;font-style:italic;font-size:1.6rem;margin-bottom:.5rem;line-height:1.2}
+.claim-q-sub{font-size:.8rem;color:var(--muted);margin-bottom:1.8rem;line-height:1.55}
+.claim-success{text-align:center;padding:3rem 1.5rem}
+.cs-icon{font-size:3rem;margin-bottom:1rem}
+.cs-title{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;margin-bottom:.5rem}
+.cs-sub{font-size:.85rem;color:var(--muted);line-height:1.6;max-width:400px;margin:0 auto}
+.claim-reject{text-align:center;padding:3rem 1.5rem}
+.cr-icon{font-size:3rem;margin-bottom:1rem;opacity:.5}
+.cr-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;margin-bottom:.5rem;color:var(--muted)}
+.cr-sub{font-size:.82rem;color:var(--hint);line-height:1.6;max-width:380px;margin:0 auto}
+/* ── MODALS ─────────────────────────────────────────────── */
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#0e0e18;border:1px solid var(--border);width:min(560px,94vw);max-height:90vh;overflow-y:auto;position:relative;border-radius:4px}
+.modal-hd{padding:1.8rem 2rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'DM Serif Display',serif;font-style:italic;font-size:1.5rem}
+.modal-close{color:var(--hint);font-size:1rem;transition:color .2s;background:none;border:none;padding:.3rem;cursor:pointer}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:1.8rem 2rem}
+.modal-footer{padding:1rem 2rem 1.8rem;display:flex;gap:.8rem;justify-content:flex-end;border-top:1px solid var(--border)}
+/* TOAST */
+.toasts{position:fixed;bottom:1.8rem;right:1.8rem;z-index:300;display:flex;flex-direction:column;gap:.5rem;align-items:flex-end}
+.toast{padding:.8rem 1.2rem;background:#14141f;border:1px solid var(--border);font-size:.78rem;color:var(--text);min-width:240px;display:flex;align-items:center;gap:.7rem;animation:toastIn .35s;border-radius:3px}
+.toast.success{border-left:2px solid var(--green)}
+.toast.error{border-left:2px solid var(--red)}
+.toast.info{border-left:2px solid var(--gold)}
+@keyframes toastIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+/* RESPONSIVE */
+@media(max-width:900px){
+  .report-wrap{grid-template-columns:1fr}
+  .preview-wrap{display:none}
+  nav{padding:1rem 1.5rem}
+  .dash-wrap,.match-wrap,.claim-wrap,.report-wrap{padding-left:1.5rem;padding-right:1.5rem}
+  .stat-strip{grid-template-columns:1fr 1fr}
+  .stat-block{border-right:none;border-bottom:1px solid var(--border)}
+  .hero{padding:0 6vw}
+  .match-pair-grid{grid-template-columns:1fr;gap:1rem}
+  .match-center{flex-direction:row;padding:1rem 0}
+}
+@media(max-width:600px){
+  .nav-links a:not(:last-child){display:none}
+  .hero-title{font-size:clamp(3.5rem,18vw,6rem)}
+  .stat-strip{grid-template-columns:1fr}
+}
+/* UTIL */
+.hidden{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.divider{height:1px;background:var(--border);margin:2.5rem 0}
+/* My Items tab highlight */
+.my-items-note{font-size:.65rem;color:var(--hint);margin-bottom:.8rem;padding:.4rem .8rem;background:var(--gold-glow);border:1px solid rgba(201,182,122,.12);border-radius:2px;display:inline-block}
+</style>
+</head>
+<body>
+<h2 class="sr-only">found. — Lost and Found Portal</h2>
+<canvas id="canvas"></canvas>
+<div class="toasts" id="toasts"></div>
+
+<!-- ══ NAV ══════════════════════════════════════════════ -->
+<nav id="nav">
+  <a class="nav-logo" href="#" onclick="goto('home')">found.</a>
+  <div class="nav-links">
+    <a href="#" onclick="goto('home')" id="nl-home">Home</a>
+    <a href="#" onclick="goto('dashboard')" id="nl-dashboard">Dashboard</a>
+    <a href="#" onclick="goto('report')" id="nl-report">Report</a>
+    <a href="#" onclick="goto('match')" id="nl-match">Matches</a>
+    <button class="nav-notif" id="notif-btn" onclick="toggleNotif()" title="Notifications">
+      🔔
+      <span class="notif-badge" id="notif-badge">0</span>
+    </button>
+    <button id="nl-auth" onclick="handleAuthNav()" style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">Sign in</button>
+  </div>
+</nav>
+
+<!-- NOTIFICATION DROPDOWN -->
+<div id="notif-dropdown" class="notif-dropdown">
+  <div class="notif-head">
+    <span>Notifications</span>
+    <span class="notif-mark-read" onclick="markAllRead()">Mark all read</span>
+  </div>
+  <div id="notif-list"></div>
+</div>
+
+<div class="app" id="app">
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════════════════════════ -->
+<div class="page" id="page-home">
+  <div class="hero-floats">
+    <div class="hf" style="top:18%;left:66%;animation:float 7s ease-in-out infinite">Wireless headphones · Found</div>
+    <div class="hf" style="top:55%;left:70%;animation:float 9s ease-in-out infinite 1.5s">Brass keys · Lost</div>
+    <div class="hf" style="top:34%;right:4%;animation:float 8s ease-in-out infinite 3s">Passport · Found</div>
+    <div class="hf" style="top:70%;left:68%;animation:float 7.5s ease-in-out infinite 4.5s">Blue jacket · Lost</div>
+    <div class="hf" style="top:82%;right:6%;animation:float 10s ease-in-out infinite 2s">Watch · Found</div>
+  </div>
+
+  <section class="hero">
+    <p class="hero-ch">Chapter 00 — The beginning</p>
+    <h1 class="hero-title">Some things<br>are <em>lost.</em><br>Some are<br>waiting to be<br>found.</h1>
+    <p class="hero-sub">A cinematic portal where lost belongings drift through space, and intelligent matching brings them home.</p>
+    <div class="hero-cta">
+      <button class="btn btn-gold" onclick="goto('report')">Report an item</button>
+      <button class="btn btn-outline" onclick="goto('dashboard')">Explore the gallery</button>
+    </div>
+    <div class="hero-scroll"><span>Scroll to discover</span><div class="scroll-ticker"></div></div>
+  </section>
+
+  <div class="stat-strip" id="home-stats">
+    <div class="stat-block"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Items reported</div></div>
+    <div class="stat-block"><div class="stat-num" id="stat-matches">0</div><div class="stat-label">Matches found</div></div>
+    <div class="stat-block"><div class="stat-num" id="stat-claimed">0</div><div class="stat-label">Reunions made</div></div>
+    <div class="stat-block"><div class="stat-num" id="stat-score">—</div><div class="stat-label">Avg match score</div></div>
+  </div>
+
+  <div class="drift-section">
+    <p class="drift-head">Chapter 02 — Drifting</p>
+    <h2 class="drift-title">Lost things drift through the city like quiet ghosts.</h2>
+    <div class="drift-items" id="home-drift-items">
+      <div class="drift-card" style="--dur:7s;--del:0s"><em style="font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--hint)">Nothing yet</em></div>
+    </div>
+  </div>
+
+  <div class="reunion-section">
+    <p class="drift-head">Chapter 03 — The reunion</p>
+    <h2 class="drift-title" style="max-width:600px">And then, two strangers' stories collide.</h2>
+    <p style="font-size:.85rem;color:var(--muted);max-width:520px;margin-bottom:2.5rem;line-height:1.7">When intelligent matching finds a possible reunion, both items move toward each other in a single, dramatic moment of recognition.</p>
+    <div class="reunion-pair" id="home-reunion">
+      <div class="reunion-card">
+        <div class="reunion-label">Lost</div>
+        <div class="reunion-name" id="rp-lost-name">Waiting…</div>
+        <div class="reunion-meta" id="rp-lost-meta">Report an item to begin</div>
+      </div>
+      <div class="reunion-connector">
+        <div class="reunion-line"></div>
+        <div class="reunion-score" id="rp-score">—</div>
+        <div class="reunion-pct">Match score</div>
+        <div class="reunion-line"></div>
+      </div>
+      <div class="reunion-card">
+        <div class="reunion-label">Found</div>
+        <div class="reunion-name" id="rp-found-name">Waiting…</div>
+        <div class="reunion-meta" id="rp-found-meta">Report a found item to begin</div>
+      </div>
+    </div>
+    <div style="margin-top:2rem">
+      <button class="btn btn-outline" onclick="goto('match')">Witness a real match</button>
+    </div>
+  </div>
+
+  <div class="footer-cta">
+    <h2>Begin the<br><em style="font-family:'DM Serif Display',serif;font-style:italic;color:var(--gold)">search.</em></h2>
+    <p style="font-size:.9rem;color:var(--muted);max-width:440px;margin:0 auto 2.5rem;line-height:1.7">Whether you've lost something dear or found something forgotten — every entry is a thread in someone's story.</p>
+    <div class="hero-cta" style="justify-content:center">
+      <button class="btn btn-gold" onclick="goto('report')">Report an item</button>
+      <button class="btn btn-outline" onclick="goto('dashboard')">View dashboard</button>
+    </div>
+  </div>
+  <footer>
+    <span>© 2026 found.</span>
+    <span>made with intention</span>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE: DASHBOARD
+══════════════════════════════════════════════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="dash-wrap">
+    <div class="dash-welcome">
+      <div>
+        <div class="dash-title" id="dash-greeting">Your gallery</div>
+        <div style="font-size:.75rem;color:var(--hint);margin-top:.3rem" id="dash-subtitle">All reported items, potential matches, and nearby found items</div>
+      </div>
+      <button class="btn btn-gold" onclick="goto('report')">+ New report</button>
+    </div>
+
+    <!-- POTENTIAL MATCHES — always personal (own items only) -->
+    <div class="section-hd">
+      <h2>Potential matches <span class="section-badge" id="dash-match-count">0</span></h2>
+      <button onclick="goto('match')">View all →</button>
+    </div>
+    <div id="dash-matches-wrap" class="matches-grid" style="margin-bottom:2.5rem"></div>
+
+    <!-- ALL ITEMS — public listing with My Items toggle -->
+    <div class="items-section">
+      <div class="section-hd">
+        <h2 id="dash-items-heading">All items <span class="section-badge" id="dash-items-count">0</span></h2>
+      </div>
+      <div class="items-filters">
+        <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-btn" onclick="setFilter('lost',this)">Lost</button>
+        <button class="filter-btn" onclick="setFilter('found',this)">Found</button>
+        <button class="filter-btn" onclick="setFilter('matched',this)">Matched</button>
+        <button class="filter-btn" id="filter-mine-btn" onclick="setFilter('mine',this)" style="display:none">My Items</button>
+      </div>
+      <div id="dash-items-wrap"></div>
+    </div>
+
+    <!-- NEARBY -->
+    <div class="nearby-section">
+      <div class="section-hd">
+        <h2>Nearby found items</h2>
+        <button onclick="goto('report')">Report found →</button>
+      </div>
+      <div class="nearby-map">
+        <div class="map-pin" style="top:44%;left:48%;"></div>
+        <div class="map-ring" style="top:calc(44% - 20px);left:calc(48% - 20px);width:40px;height:40px"></div>
+        <div class="map-pin" style="top:30%;left:62%;background:var(--silver)"></div>
+        <div class="map-pin" style="top:62%;left:35%;background:var(--silver)"></div>
+        <div class="map-label" style="position:absolute;bottom:1rem">Location data from item reports</div>
+      </div>
+      <div id="dash-nearby-wrap" class="items-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE: REPORT
+══════════════════════════════════════════════════════ -->
+<div class="page" id="page-report">
+  <div class="report-wrap">
+    <div>
+      <div class="step-indicator">
+        <span class="step-num" id="step-num-label">Step 01 / 05</span>
+        <div class="step-dots">
+          <div class="step-dot active" id="sd0"></div>
+          <div class="step-dot" id="sd1"></div>
+          <div class="step-dot" id="sd2"></div>
+          <div class="step-dot" id="sd3"></div>
+          <div class="step-dot" id="sd4"></div>
+        </div>
+        <span class="cancel-link" onclick="goto('dashboard')">Cancel</span>
+      </div>
+
+      <div class="report-step active" id="rs0">
+        <div class="step-title">Did you lose something, or find it?</div>
+        <div class="step-sub">Tell us your role — this shapes how we match your report.</div>
+        <div class="type-cards">
+          <div class="type-card" id="tc-lost" onclick="selectType('lost')">
+            <div class="type-card-icon">🔍</div>
+            <div class="type-card-title">I lost something</div>
+            <div class="type-card-desc">Help us search the city for what's missing.</div>
+          </div>
+          <div class="type-card" id="tc-found" onclick="selectType('found')">
+            <div class="type-card-icon">📦</div>
+            <div class="type-card-title">I found something</div>
+            <div class="type-card-desc">Help return something to its person.</div>
+          </div>
+        </div>
+        <div class="form-nav"><span></span><button class="btn btn-gold" onclick="nextStep()">Continue →</button></div>
+      </div>
+
+      <div class="report-step" id="rs1">
+        <div class="step-title">What is the item?</div>
+        <div class="step-sub">Give it a clear, searchable title and pick a category.</div>
+        <div class="form-group">
+          <label class="form-label">Title <span class="req">*</span></label>
+          <input class="form-input" id="r-title" placeholder="e.g. Sony WH-1000XM5 headphones" oninput="syncPreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category <span class="req">*</span></label>
+          <select class="form-select" id="r-cat" onchange="syncPreview()">
+            <option value="">Select a category…</option>
+            <option>Electronics</option>
+            <option>Keys</option>
+            <option>Wallet / Bag</option>
+            <option>Clothing</option>
+            <option>Jewellery / Watch</option>
+            <option>Documents / ID</option>
+            <option>Pet</option>
+            <option>Books / Stationery</option>
+            <option>Sports / Outdoors</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-ghost btn-sm" onclick="prevStep()">← Back</button>
+          <button class="btn btn-gold" onclick="nextStep()">Continue →</button>
+        </div>
+      </div>
+
+      <div class="report-step" id="rs2">
+        <div class="step-title">Describe it.</div>
+        <div class="step-sub">Details that only the true owner would know help with verification.</div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="r-desc" placeholder="Distinctive features, contents, markings, brand details…" oninput="syncPreview()"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Colors</label>
+          <div class="color-grid" id="color-grid">
+            <div class="color-chip" onclick="toggleColor(this,'Black')">Black</div>
+            <div class="color-chip" onclick="toggleColor(this,'White')">White</div>
+            <div class="color-chip" onclick="toggleColor(this,'Grey')">Grey</div>
+            <div class="color-chip" onclick="toggleColor(this,'Brown')">Brown</div>
+            <div class="color-chip" onclick="toggleColor(this,'Beige')">Beige</div>
+            <div class="color-chip" onclick="toggleColor(this,'Red')">Red</div>
+            <div class="color-chip" onclick="toggleColor(this,'Blue')">Blue</div>
+            <div class="color-chip" onclick="toggleColor(this,'Green')">Green</div>
+            <div class="color-chip" onclick="toggleColor(this,'Yellow')">Yellow</div>
+            <div class="color-chip" onclick="toggleColor(this,'Gold')">Gold</div>
+            <div class="color-chip" onclick="toggleColor(this,'Silver')">Silver</div>
+            <div class="color-chip" onclick="toggleColor(this,'Multi')">Multi</div>
+          </div>
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-ghost btn-sm" onclick="prevStep()">← Back</button>
+          <button class="btn btn-gold" onclick="nextStep()">Continue →</button>
+        </div>
+      </div>
+
+      <div class="report-step" id="rs3">
+        <div class="step-title">Where and when?</div>
+        <div class="step-sub">Location and time are key matching signals.</div>
+        <div class="form-group">
+          <label class="form-label">Location <span class="req">*</span></label>
+          <input class="form-input" id="r-loc" placeholder="e.g. Central Park bench near the fountain" oninput="syncPreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date <span class="req">*</span></label>
+          <input class="form-input" type="date" id="r-date" oninput="syncPreview()">
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-ghost btn-sm" onclick="prevStep()">← Back</button>
+          <button class="btn btn-gold" onclick="nextStep()">Continue →</button>
+        </div>
+      </div>
+
+      <div class="report-step" id="rs4">
+        <div class="step-title">Ready to submit?</div>
+        <div class="step-sub">Review your report. Once submitted, our matching engine runs automatically.</div>
+        <div id="review-summary" style="background:var(--card);border:1px solid var(--border);padding:1.5rem;margin-bottom:1.5rem"></div>
+        <div class="form-nav">
+          <button class="btn btn-ghost btn-sm" onclick="prevStep()">← Back</button>
+          <button class="btn btn-gold" onclick="submitItem()" id="submit-btn">Submit report ✓</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="preview-label">Live preview</div>
+      <div class="preview-card">
+        <div class="preview-type" id="pv-type"><span class="badge badge-lost">Lost</span></div>
+        <div class="preview-title" id="pv-title">Item title</div>
+        <div class="preview-cat" id="pv-cat">Category</div>
+        <div class="preview-desc" id="pv-desc">A description will appear here as you type…</div>
+        <div class="preview-colors" id="pv-colors"></div>
+        <div class="preview-meta">
+          <span id="pv-loc">📍 Location</span>
+          <span id="pv-date">📅 —</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE: MATCH
+══════════════════════════════════════════════════════ -->
+<div class="page" id="page-match">
+  <div class="match-wrap">
+    <div class="match-page-head">
+      <p class="match-ch">Possible reunion</p>
+      <h1 class="match-page-title">Two stories aligned.</h1>
+      <p class="match-page-sub">Browse all potential matches or investigate a specific pair.</p>
+    </div>
+    <div id="match-page-content"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE: CLAIM
+══════════════════════════════════════════════════════ -->
+<div class="page" id="page-claim">
+  <div class="claim-wrap">
+    <p class="claim-ch">Step <span id="claim-step-label">01</span> / 04 — Verification</p>
+    <h1 class="claim-main-title">Let's confirm it's yours.</h1>
+    <p class="claim-main-sub">Verification protects everyone. We'll ask a few questions only the true owner could answer.</p>
+    <div class="step-dots" style="margin-bottom:2.5rem">
+      <div class="step-dot active" id="csd0"></div>
+      <div class="step-dot" id="csd1"></div>
+      <div class="step-dot" id="csd2"></div>
+      <div class="step-dot" id="csd3"></div>
+    </div>
+    <div class="claim-step-wrap">
+      <div class="claim-step active" id="cs0">
+        <div class="claim-question">Describe a unique detail only the owner would know.</div>
+        <div class="claim-q-sub">Think: contents inside, a scratch, a sticker, an engraving — something specific that isn't in the public listing.</div>
+        <textarea class="form-textarea" id="cq1" placeholder="e.g. There's a small dent on the bottom right corner and a transit card inside the back pocket…" rows="4"></textarea>
+        <div class="form-nav" style="margin-top:1.5rem">
+          <button class="btn btn-ghost btn-sm" onclick="goto('match')">← Back to match</button>
+          <button class="btn btn-gold" onclick="claimNext(1)">Continue →</button>
+        </div>
+      </div>
+      <div class="claim-step" id="cs1">
+        <div class="claim-question">Where exactly did you lose it?</div>
+        <div class="claim-q-sub">Be as precise as possible — intersection, landmark, or specific area.</div>
+        <input class="form-input" id="cq2" placeholder="e.g. Near the fountain in Central Park, east side entrance">
+        <div class="form-nav" style="margin-top:1.5rem">
+          <button class="btn btn-ghost btn-sm" onclick="claimNext(0)">← Back</button>
+          <button class="btn btn-gold" onclick="claimNext(2)">Continue →</button>
+        </div>
+      </div>
+      <div class="claim-step" id="cs2">
+        <div class="claim-question">When did you last have it?</div>
+        <div class="claim-q-sub">Approximate date and time helps confirm this is the same event.</div>
+        <input class="form-input" type="date" id="cq3">
+        <div class="form-nav" style="margin-top:1.5rem">
+          <button class="btn btn-ghost btn-sm" onclick="claimNext(1)">← Back</button>
+          <button class="btn btn-gold" onclick="claimNext(3)">Continue →</button>
+        </div>
+      </div>
+      <div class="claim-step" id="cs3">
+        <div id="claim-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ══ AUTH MODAL ════════════════════════════════════════ -->
+<div class="overlay" id="auth-modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="auth-modal-title">Sign in</div>
+      <button class="modal-close" onclick="closeModal('auth-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="auth-login-form">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="a-email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="a-pw" placeholder="••••••••">
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.5rem;font-size:.75rem;color:var(--muted)">
+          <span>No account? <button onclick="toggleAuthMode()" style="color:var(--gold);background:none;border:none;cursor:pointer;font-size:.75rem">Create one →</button></span>
+          <button class="btn btn-gold btn-sm" onclick="doLogin()">Sign in</button>
+        </div>
+      </div>
+      <div id="auth-register-form" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input class="form-input" id="a-name" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="a-email2" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="a-pw2" placeholder="Min 6 characters">
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.5rem;font-size:.75rem;color:var(--muted)">
+          <span>Have an account? <button onclick="toggleAuthMode()" style="color:var(--gold);background:none;border:none;cursor:pointer;font-size:.75rem">Sign in →</button></span>
+          <button class="btn btn-gold btn-sm" onclick="doRegister()">Create account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ITEM DETAIL MODAL ══════════════════════════════════ -->
+<div class="overlay" id="detail-modal">
+  <div class="modal" style="width:min(680px,95vw)">
+    <div class="modal-hd">
+      <div class="modal-title" id="dm-title">Item detail</div>
+      <button class="modal-close" onclick="closeModal('detail-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="dm-body"></div>
+  </div>
+</div>
+
+<!-- ══ CLAIM REVIEW MODAL ════════════════════════════════ -->
+<div class="overlay" id="review-modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">Review claim</div>
+      <button class="modal-close" onclick="closeModal('review-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="review-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" onclick="decideClaim('rejected')">Reject</button>
+      <button class="btn btn-gold btn-sm" onclick="decideClaim('approved')">Approve claim ✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// DATA LAYER — localStorage persistence
+// ══════════════════════════════════════════════════════════
+const DB = {
+  get(k){try{return JSON.parse(localStorage.getItem('found_'+k))||null}catch{return null}},
+  set(k,v){localStorage.setItem('found_'+k,JSON.stringify(v));return v},
+};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function ts(){return Date.now()}
+
+// ── STATE ─────────────────────────────────────────────────
+let state = {
+  user:    DB.get('user'),
+  items:   DB.get('items')   || [],
+  matches: DB.get('matches') || [],
+  claims:  DB.get('claims')  || [],
+  notifs:  DB.get('notifs')  || [],
+};
+const save = key => DB.set(key, state[key]);
+
+// ── MATCHING ENGINE ───────────────────────────────────────
+function tokenize(str){
+  return (str||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>2);
+}
+function jaccard(a,b){
+  if(!a.length||!b.length) return 0;
+  const sa=new Set(a),sb=new Set(b);
+  const inter=[...sa].filter(x=>sb.has(x)).length;
+  const union=new Set([...sa,...sb]).size;
+  return union?inter/union:0;
+}
+function daysDiff(d1,d2){
+  return Math.abs(new Date(d1)-new Date(d2))/(864e5);
+}
+function calcScore(l,f){
+  let cat=0,text=0,loc=0,color=0,date=0;
+  if(l.category===f.category) cat=35;
+  const lw=tokenize(l.title+' '+l.description);
+  const fw=tokenize(f.title+' '+f.description);
+  text=Math.round(jaccard(lw,fw)*30);
+  const ll=tokenize(l.location), fl=tokenize(f.location);
+  loc=Math.round(jaccard(ll,fl)*25);
+  const lc=l.colors||[], fc=f.colors||[];
+  if(lc.length&&fc.length) color=Math.min(lc.filter(c=>fc.includes(c)).length*3,5);
+  if(l.date&&f.date){const d=daysDiff(l.date,f.date);date=d<=1?5:d<=3?3:d<=7?1:0}
+  const total=Math.min(cat+text+loc+color+date,99);
+  const reasons=[];
+  if(cat>0) reasons.push('Same category');
+  if(loc>=8) reasons.push('Nearby location');
+  if(text>=6) reasons.push('Similar keywords');
+  if(color>0) reasons.push('Matching colors');
+  if(date>=3) reasons.push('Same timeframe');
+  return{score:total,breakdown:{cat,text,loc,color,date},reasons};
+}
+
+function runMatching(newItem){
+  const opposite=newItem.type==='lost'?'found':'lost';
+  const others=state.items.filter(i=>i.type===opposite&&i.status!=='closed');
+  let newMatchCount=0;
+  others.forEach(other=>{
+    const l=newItem.type==='lost'?newItem:other;
+    const f=newItem.type==='found'?newItem:other;
+    if(state.matches.find(m=>m.lostId===l.id&&m.foundId===f.id)) return;
+    const{score,breakdown,reasons}=calcScore(l,f);
+    if(score<22) return;
+    const match={id:uid(),lostId:l.id,foundId:f.id,score,breakdown,reasons,status:'pending',createdAt:ts()};
+    state.matches.push(match);
+    const li=state.items.find(i=>i.id===l.id);
+    const fi=state.items.find(i=>i.id===f.id);
+    if(li&&li.status==='searching') li.status='matches_found';
+    if(fi&&fi.status==='searching') fi.status='matches_found';
+    addNotif(l.userId,`A found item matches your lost "${l.title}" — ${score}% match`,'match',match.id);
+    if(f.userId!==l.userId) addNotif(f.userId,`Your found item "${f.title}" may belong to someone — ${score}% match`,'match',match.id);
+    newMatchCount++;
+  });
+  if(newMatchCount>0){save('matches');save('items');}
+  return newMatchCount;
+}
+
+// ── NOTIFICATIONS ──────────────────────────────────────────
+function addNotif(userId,msg,type,refId){
+  if(!userId) return;
+  state.notifs.push({id:uid(),userId,msg,type,refId,read:false,createdAt:ts()});
+  save('notifs');
+}
+function myNotifs(){return state.notifs.filter(n=>n.userId===state.user?.id).sort((a,b)=>b.createdAt-a.createdAt).slice(0,20)}
+function unreadCount(){return myNotifs().filter(n=>!n.read).length}
+function updateNotifBadge(){
+  const c=unreadCount();
+  const b=document.getElementById('notif-badge');
+  b.textContent=c;
+  b.classList.toggle('show',c>0);
+}
+function renderNotifDropdown(){
+  const list=document.getElementById('notif-list');
+  const ns=myNotifs();
+  if(!ns.length){list.innerHTML='<div class="notif-empty">No notifications yet</div>';return;}
+  list.innerHTML=ns.map(n=>`
+    <div class="notif-item">
+      <div class="notif-dot${n.read?' read':''}"></div>
+      <div>
+        <div class="notif-msg">${n.msg}</div>
+        <div class="notif-time">${timeAgo(n.createdAt)}</div>
+      </div>
+    </div>`).join('');
+}
+function markAllRead(){
+  myNotifs().forEach(n=>n.read=true);
+  save('notifs');
+  updateNotifBadge();
+  renderNotifDropdown();
+}
+function toggleNotif(){
+  const d=document.getElementById('notif-dropdown');
+  d.classList.toggle('open');
+  if(d.classList.contains('open')){
+    renderNotifDropdown();
+    setTimeout(()=>{markAllRead()},2000);
+  }
+}
+
+// ── AUTH ───────────────────────────────────────────────────
+let _authMode='login';
+function toggleAuthMode(){
+  _authMode=_authMode==='login'?'register':'login';
+  document.getElementById('auth-login-form').style.display=_authMode==='login'?'block':'none';
+  document.getElementById('auth-register-form').style.display=_authMode==='register'?'block':'none';
+  document.getElementById('auth-modal-title').textContent=_authMode==='login'?'Sign in':'Create account';
+}
+function doLogin(){
+  const email=document.getElementById('a-email').value.trim();
+  const pw=document.getElementById('a-pw').value;
+  if(!email||!pw){toast('error','Please enter email and password');return}
+  const users=DB.get('users')||[];
+  const user=users.find(u=>u.email===email);
+  if(!user||user.pw!==btoa(pw)){toast('error','Invalid credentials');return}
+  state.user={id:user.id,name:user.name,email:user.email};
+  DB.set('user',state.user);
+  closeModal('auth-modal');
+  onLogin();
+}
+function doRegister(){
+  const name=document.getElementById('a-name').value.trim();
+  const email=document.getElementById('a-email2').value.trim();
+  const pw=document.getElementById('a-pw2').value;
+  if(!name||!email||!pw){toast('error','All fields required');return}
+  if(pw.length<6){toast('error','Password must be 6+ characters');return}
+  const users=DB.get('users')||[];
+  if(users.find(u=>u.email===email)){toast('error','Email already registered');return}
+  const user={id:uid(),name,email,pw:btoa(pw)};
+  users.push(user);
+  DB.set('users',users);
+  state.user={id:user.id,name,email};
+  DB.set('user',state.user);
+  closeModal('auth-modal');
+  onLogin();
+}
+function onLogin(){
+  document.getElementById('nl-auth').textContent=`${state.user.name.split(' ')[0]} · Sign out`;
+  // Show "My Items" filter tab when logged in
+  document.getElementById('filter-mine-btn').style.display='inline-flex';
+  updateNotifBadge();
+  toast('success',`Welcome back, ${state.user.name.split(' ')[0]}.`);
+  renderDashboard();
+}
+function handleAuthNav(){
+  if(state.user){
+    state.user=null;DB.set('user',null);
+    document.getElementById('nl-auth').textContent='Sign in';
+    document.getElementById('filter-mine-btn').style.display='none';
+    // Reset filter if currently on 'mine'
+    if(_dashFilter==='mine') _dashFilter='all';
+    toast('info','Signed out');
+    goto('home');
+  } else {
+    openModal('auth-modal');
+  }
+}
+
+// ── ROUTING ────────────────────────────────────────────────
+let _currentPage='home';
+function goto(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  const nl=document.getElementById('nl-'+page);
+  if(nl) nl.classList.add('active');
+  _currentPage=page;
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='dashboard') renderDashboard();
+  if(page==='match') renderMatchPage();
+  if(page==='home') renderHome();
+  document.getElementById('notif-dropdown').classList.remove('open');
+}
+
+// ── HOME PAGE ──────────────────────────────────────────────
+function renderHome(){
+  document.getElementById('stat-total').textContent=state.items.length;
+  document.getElementById('stat-matches').textContent=state.matches.length;
+  document.getElementById('stat-claimed').textContent=state.claims.filter(c=>c.status==='approved').length;
+  const scores=state.matches.map(m=>m.score);
+  document.getElementById('stat-score').textContent=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'—';
+  const driftEl=document.getElementById('home-drift-items');
+  if(state.items.length===0){
+    driftEl.innerHTML='<div class="drift-card" style="--dur:7s"><em style="font-size:.68rem;color:var(--hint)">No items yet — be the first to report one</em></div>';
+  } else {
+    const show=state.items.slice(-6).reverse();
+    driftEl.innerHTML=show.map((it,i)=>`
+      <div class="drift-card" style="--dur:${6+i}s;--del:${i*.8}s">
+        <span style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:${it.type==='lost'?'var(--red)':'var(--green)'};margin-right:.5rem">${it.type}</span>
+        ${it.title}${it.location?` · <span style="color:var(--hint)">${it.location.split(',')[0]}</span>`:''}
+      </div>`).join('');
+  }
+  if(state.matches.length){
+    const best=state.matches.sort((a,b)=>b.score-a.score)[0];
+    const l=state.items.find(i=>i.id===best.lostId);
+    const f=state.items.find(i=>i.id===best.foundId);
+    if(l&&f){
+      document.getElementById('rp-lost-name').textContent=l.title;
+      document.getElementById('rp-lost-meta').textContent=`Reported ${formatDate(l.date)} · ${l.location}`;
+      document.getElementById('rp-found-name').textContent=f.title;
+      document.getElementById('rp-found-meta').textContent=`Found ${formatDate(f.date)} · ${f.location}`;
+      document.getElementById('rp-score').textContent=best.score;
+    }
+  }
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────
+let _dashFilter='all';
+
+function renderDashboard(){
+  if(!state.user){
+    document.getElementById('dash-greeting').innerHTML='<em style="font-family:\'DM Serif Display\',serif;font-style:italic">Welcome, explorer.</em>';
+    document.getElementById('dash-subtitle').textContent='All reported items, potential matches, and nearby found items';
+  } else {
+    document.getElementById('dash-greeting').innerHTML=`Welcome back, <em style="font-family:'DM Serif Display',serif;font-style:italic">${state.user.name.split(' ')[0]}.</em>`;
+    document.getElementById('dash-subtitle').textContent='All reported items, potential matches, and nearby found items';
+    document.getElementById('filter-mine-btn').style.display='inline-flex';
+  }
+  renderDashMatches();
+  renderDashItems();
+  renderNearby();
+}
+
+function renderDashMatches(){
+  // Matches section stays personal — only shows matches for YOUR items
+  const myIds = state.user
+    ? state.items.filter(i=>i.userId===state.user.id).map(i=>i.id)
+    : [];
+  const myMatches = myIds.length
+    ? state.matches.filter(m=>(myIds.includes(m.lostId)||myIds.includes(m.foundId))&&m.status!=='dismissed')
+    : [];
+  const wrap=document.getElementById('dash-matches-wrap');
+  document.getElementById('dash-match-count').textContent=myMatches.length;
+
+  if(!state.user||myMatches.length===0){
+    wrap.style.background='none';
+    wrap.innerHTML=`<div class="empty" style="border:1px dashed rgba(255,255,255,.07)">
+      <div class="empty-icon">🔗</div>
+      <div class="empty-label">No matches yet</div>
+      <div class="empty-title">Nothing aligned… yet.</div>
+      <div class="empty-desc">When our engine finds a potential match between a lost and found report, it appears here with a similarity score and reasoning.</div>
+      <div class="empty-actions">
+        <button class="btn btn-gold btn-sm" onclick="goto('report')">Report an item</button>
+      </div>
+    </div>`;
+    return;
+  }
+  wrap.style.background='var(--border)';
+  wrap.innerHTML=myMatches.slice(0,4).map(m=>{
+    const l=state.items.find(i=>i.id===m.lostId);
+    const f=state.items.find(i=>i.id===m.foundId);
+    if(!l||!f) return '';
+    return `<div class="match-card" onclick="openMatchDetail('${m.id}')">
+      <div class="mc-label">Lost ↔ Found</div>
+      <div class="mc-title">${l.title}</div>
+      <div class="mc-sub">↳ ${f.title} · ${f.location||'Unknown location'}</div>
+      <div class="mc-score">
+        <div class="mc-score-num">${m.score}</div>
+        <div class="mc-score-bar"><div class="mc-score-fill" style="width:${m.score}%"></div></div>
+        <div style="font-size:.6rem;color:var(--muted)">Score</div>
+      </div>
+      <div class="mc-reasons">${m.reasons.map(r=>`<span class="mc-reason">${r}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderDashItems(){
+  // ─────────────────────────────────────────────────────────
+  // FIX: allItems = every item in the store (public listing).
+  // myItems is only used for the badge count and "Mine" filter.
+  // ─────────────────────────────────────────────────────────
+  const allItems = state.items;                              // ALL items — public
+  const myItems  = state.user
+    ? state.items.filter(i=>i.userId===state.user.id)        // only for badge + Mine tab
+    : [];
+
+  // Determine the set to display based on the active filter
+  let filtered;
+  if(_dashFilter==='mine'){
+    filtered = myItems;
+  } else if(_dashFilter==='lost'){
+    filtered = allItems.filter(i=>i.type==='lost');
+  } else if(_dashFilter==='found'){
+    filtered = allItems.filter(i=>i.type==='found');
+  } else if(_dashFilter==='matched'){
+    filtered = allItems.filter(i=>i.status==='matches_found');
+  } else {
+    filtered = allItems;  // 'all' — show everything
+  }
+
+  // Badge shows total count of all items (or my items if on mine tab)
+  const badgeCount = _dashFilter==='mine' ? myItems.length : allItems.length;
+  document.getElementById('dash-items-count').textContent = badgeCount;
+
+  // Update heading
+  document.getElementById('dash-items-heading').innerHTML =
+    (_dashFilter==='mine'
+      ? `My items <span class="section-badge" id="dash-items-count">${myItems.length}</span>`
+      : `All items <span class="section-badge" id="dash-items-count">${allItems.length}</span>`
+    );
+
+  const wrap=document.getElementById('dash-items-wrap');
+  if(filtered.length===0){
+    const isMineEmpty = _dashFilter==='mine' && myItems.length===0;
+    wrap.innerHTML=`<div class="empty" style="border:1px dashed rgba(255,255,255,.07)">
+      <div class="empty-icon">${_dashFilter==='lost'?'🔍':_dashFilter==='found'?'📦':_dashFilter==='mine'?'👤':'📋'}</div>
+      <div class="empty-label">${isMineEmpty?'Nothing reported yet':'No items in this filter'}</div>
+      <div class="empty-title">${isMineEmpty?'Your gallery is empty.':'Try a different filter.'}</div>
+      <div class="empty-desc">${isMineEmpty
+        ? 'Start by reporting a lost or found item. Our engine will automatically search for matches.'
+        : 'Switch filters above to see all reports.'}</div>
+      <div class="empty-actions">
+        <button class="btn btn-gold btn-sm" onclick="goto('report')">Report lost item</button>
+        <button class="btn btn-outline btn-sm" onclick="goto('report')">Report found item</button>
+      </div>
+      <div class="demo-btn-wrap">
+        Want to explore? <button onclick="loadDemo()">Load demo data</button>
+      </div>
+    </div>`;
+    return;
+  }
+  wrap.innerHTML=`<div class="items-grid" style="background:var(--border)">${filtered.map(itemCardHTML).join('')}</div>`;
+}
+
+function setFilter(f,el){
+  // "Mine" filter requires login
+  if(f==='mine'&&!state.user){toast('info','Sign in to see your items');openModal('auth-modal');return}
+  _dashFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderDashItems();
+}
+
+function renderNearby(){
+  // Nearby always shows all found items from everyone — already correct
+  const found=state.items.filter(i=>i.type==='found'&&i.status!=='closed'&&i.status!=='claimed').slice(0,6);
+  const wrap=document.getElementById('dash-nearby-wrap');
+  if(!found.length){
+    wrap.innerHTML=`<div class="empty" style="border:1px dashed rgba(255,255,255,.07)">
+      <div class="empty-icon">📍</div>
+      <div class="empty-title" style="font-size:1.2rem">No found items nearby.</div>
+      <div class="empty-desc">Found something? Report it here and help reunite it with its owner.</div>
+      <div class="empty-actions"><button class="btn btn-outline btn-sm" onclick="goto('report')">Report found item</button></div>
+    </div>`;
+    return;
+  }
+  wrap.innerHTML=found.map(itemCardHTML).join('');
+}
+
+function itemCardHTML(item){
+  const matchCount=state.matches.filter(m=>m.lostId===item.id||m.foundId===item.id).length;
+  const statusBadge=statusBadgeHTML(item.status);
+  const typeBadge=`<span class="badge badge-${item.type}">${item.type}</span>`;
+  // Show reporter name on items not belonging to current user
+  const reporterNote = state.user && item.userId !== state.user.id && item.userName
+    ? `<div style="font-size:.62rem;color:var(--hint);margin-bottom:.4rem">Reported by ${item.userName}</div>`
+    : '';
+  return `<div class="item-card" onclick="openItemDetail('${item.id}')">
+    <div class="ic-top">
+      <div class="ic-title">${item.title}</div>
+      <div style="display:flex;gap:.3rem;flex-direction:column;align-items:flex-end">
+        ${typeBadge}${statusBadge}
+      </div>
+    </div>
+    ${reporterNote}
+    <div class="ic-meta">
+      ${item.location?`<span>📍 ${item.location}</span>`:''}
+      ${item.date?`<span>📅 ${formatDate(item.date)}</span>`:''}
+      ${item.category?`<span>📂 ${item.category}</span>`:''}
+    </div>
+    ${item.description?`<div style="font-size:.74rem;color:var(--hint);margin-bottom:.5rem;line-height:1.5">${item.description.slice(0,80)}${item.description.length>80?'…':''}</div>`:''}
+    <div class="ic-footer">
+      ${matchCount?`<span class="ic-match">✦ ${matchCount} match${matchCount>1?'es':''}</span>`:'<span></span>'}
+      <span style="font-size:.62rem;color:var(--hint)">${timeAgo(item.createdAt)}</span>
+    </div>
+  </div>`;
+}
+
+function statusBadgeHTML(status){
+  const map={
+    searching:    ['badge-searching','Searching'],
+    matches_found:['badge-matches','Matches Found'],
+    claimed:      ['badge-claimed','Claimed'],
+    closed:       ['badge-closed','Closed'],
+  };
+  const [cls,label]=map[status]||['badge-searching','Searching'];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+// ── MATCH PAGE ─────────────────────────────────────────────
+function renderMatchPage(){
+  const wrap=document.getElementById('match-page-content');
+  if(state.matches.length===0){
+    wrap.innerHTML=`<div class="empty">
+      <div class="empty-icon">🔗</div>
+      <div class="empty-label">No matches yet</div>
+      <div class="empty-title">The city hasn't aligned yet.</div>
+      <div class="empty-desc">Matches appear automatically when two reports share a category, similar keywords, or location. Report an item to start the process.</div>
+      <div class="empty-actions">
+        <button class="btn btn-gold" onclick="goto('report')">Report an item</button>
+      </div>
+    </div>`;
+    return;
+  }
+  wrap.innerHTML=state.matches
+    .filter(m=>m.status!=='dismissed')
+    .sort((a,b)=>b.score-a.score)
+    .map(m=>matchDetailHTML(m)).join('');
+}
+
+function matchDetailHTML(m){
+  const l=state.items.find(i=>i.id===m.lostId);
+  const f=state.items.find(i=>i.id===m.foundId);
+  if(!l||!f) return '';
+  const existingClaim=state.claims.find(c=>c.matchId===m.id&&c.claimantId===state.user?.id);
+  return `<div class="match-detail">
+    <div class="match-pair-grid">
+      <div class="match-item-side">
+        <div class="mis-type">Lost</div>
+        <div class="mis-title">${l.title}</div>
+        <div class="mis-sub">${l.location||'—'} · ${formatDate(l.date)}</div>
+      </div>
+      <div class="match-center">
+        <div class="mc-line"></div>
+        <div class="mc-big-score">${m.score}</div>
+        <div class="mc-pct-label">Match score</div>
+        <div class="mc-line"></div>
+      </div>
+      <div class="match-item-side">
+        <div class="mis-type">Found</div>
+        <div class="mis-title">${f.title}</div>
+        <div class="mis-sub">${f.location||'—'} · ${formatDate(f.date)}</div>
+      </div>
+    </div>
+    <div class="score-breakdown">
+      <div style="font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--hint);margin-bottom:1rem">Score breakdown</div>
+      ${scoreRow('Category match',m.breakdown.cat,35,'var(--gold)')}
+      ${scoreRow('Text similarity',m.breakdown.text,30,'var(--silver)')}
+      ${scoreRow('Location proximity',m.breakdown.loc,25,'var(--amber)')}
+      ${scoreRow('Color overlap',m.breakdown.color,5,'var(--green)')}
+      ${scoreRow('Same timeframe',m.breakdown.date,5,'var(--red)')}
+    </div>
+    <div class="mc-reasons" style="margin-bottom:1.5rem">
+      ${m.reasons.map(r=>`<span class="mc-reason">${r}</span>`).join('')}
+    </div>
+    <div class="match-actions">
+      ${!existingClaim&&state.user&&l.userId===state.user.id
+        ?`<button class="btn btn-gold btn-sm" onclick="startClaim('${m.id}')">Claim this item →</button>`
+        :existingClaim
+          ?`<span style="font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:.4rem">✓ Claim ${existingClaim.status}</span>`
+          :state.user
+            ?`<button class="btn btn-gold btn-sm" onclick="startClaim('${m.id}')">Claim this item →</button>`
+            :`<button class="btn btn-gold btn-sm" onclick="openModal('auth-modal')">Sign in to claim</button>`
+      }
+      <button class="btn btn-ghost btn-sm" onclick="goto('dashboard')">Not mine</button>
+    </div>
+  </div>`;
+}
+
+function scoreRow(label,val,max,color){
+  const pct=Math.round((val/max)*100);
+  return `<div class="sb-row">
+    <span class="sb-key">${label}</span>
+    <div class="sb-bar"><div class="sb-fill" style="width:${pct}%;background:${color}"></div></div>
+    <span class="sb-val">${val}/${max}</span>
+  </div>`;
+}
+
+function openMatchDetail(matchId){
+  _currentMatchId=matchId;
+  goto('match');
+}
+let _currentMatchId=null;
+
+// ── CLAIM FLOW ─────────────────────────────────────────────
+let _claimMatchId=null;
+let _claimStep=0;
+
+function startClaim(matchId){
+  if(!state.user){openModal('auth-modal');return}
+  _claimMatchId=matchId;
+  _claimStep=0;
+  showClaimStep(0);
+  goto('claim');
+}
+
+function showClaimStep(n){
+  _claimStep=n;
+  document.querySelectorAll('.claim-step').forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('#page-claim .step-dot').forEach((d,i)=>{
+    d.classList.toggle('active',i===n);
+    d.classList.toggle('done',i<n);
+  });
+  document.getElementById('claim-step-label').textContent=String(n+1).padStart(2,'0');
+}
+
+function claimNext(goTo){
+  if(goTo===3) submitClaim();
+  else showClaimStep(goTo);
+}
+
+function submitClaim(){
+  const q1=document.getElementById('cq1').value.trim();
+  const q2=document.getElementById('cq2').value.trim();
+  const q3=document.getElementById('cq3').value;
+  if(!q1){toast('error','Please describe a unique detail');showClaimStep(0);return}
+  const m=state.matches.find(i=>i.id===_claimMatchId);
+  if(!m){toast('error','Match not found');return}
+  const found=state.items.find(i=>i.id===m.foundId);
+  const lost=state.items.find(i=>i.id===m.lostId);
+
+  const descWords=tokenize((found?.description||'')+(found?.title||''));
+  const q1Words=tokenize(q1);
+  const keyOverlap=q1Words.filter(w=>descWords.includes(w)).length;
+  const approved=keyOverlap>=2||q1.length>40;
+
+  const claim={
+    id:uid(),matchId:_claimMatchId,
+    itemId:found?.id,lostItemId:lost?.id,
+    claimantId:state.user.id,claimantName:state.user.name,
+    answers:[q1,q2,q3],
+    status:'pending',
+    autoApproved:approved,
+    createdAt:ts()
+  };
+  state.claims.push(claim);
+  if(approved||found?.userId===state.user.id){
+    claim.status='approved';
+    if(found) found.status='claimed';
+    if(lost)  lost.status='claimed';
+    save('items');
+    addNotif(found?.userId||state.user.id,`Claim on "${found?.title}" was approved`,'claim',claim.id);
+  } else {
+    addNotif(found?.userId,`${state.user.name} has claimed your found item "${found?.title}" — please review`,'claim',claim.id);
+  }
+  save('claims');
+  updateNotifBadge();
+
+  const resultEl=document.getElementById('claim-result');
+  if(claim.status==='approved'){
+    resultEl.innerHTML=`<div class="claim-success">
+      <div class="cs-icon">✦</div>
+      <div class="cs-title" style="color:var(--gold)">Claim Approved!</div>
+      <p class="cs-sub">Your answers matched the item details. The finder has been notified and will be in touch to arrange return. Check your dashboard for updates.</p>
+      <div style="margin-top:2rem"><button class="btn btn-gold" onclick="goto('dashboard')">Go to dashboard →</button></div>
+    </div>`;
+  } else {
+    resultEl.innerHTML=`<div class="claim-success">
+      <div class="cs-icon">⏳</div>
+      <div class="cs-title" style="color:var(--amber)">Claim Under Review</div>
+      <p class="cs-sub">Your claim has been sent to the finder. They'll review your description and confirm ownership. You'll receive a notification with the decision.</p>
+      <div style="margin-top:2rem"><button class="btn btn-outline" onclick="goto('dashboard')">Return to dashboard →</button></div>
+    </div>`;
+  }
+  showClaimStep(3);
+}
+
+// ── CLAIM REVIEW (owner) ───────────────────────────────────
+let _reviewClaimId=null;
+function openClaimReview(claimId){
+  _reviewClaimId=claimId;
+  const claim=state.claims.find(c=>c.id===claimId);
+  if(!claim) return;
+  const body=document.getElementById('review-modal-body');
+  body.innerHTML=`
+    <div style="margin-bottom:1.2rem">
+      <div class="form-label">Claimant</div>
+      <div>${claim.claimantName}</div>
+    </div>
+    <div style="margin-bottom:1.2rem">
+      <div class="form-label">Their description of the item</div>
+      <div style="padding:.8rem;background:var(--card);border:1px solid var(--border);font-size:.85rem;color:var(--muted);line-height:1.6">${claim.answers[0]||'—'}</div>
+    </div>
+    <div style="margin-bottom:1.2rem">
+      <div class="form-label">Where they say they lost it</div>
+      <div style="font-size:.85rem;color:var(--muted)">${claim.answers[1]||'—'}</div>
+    </div>
+    <div>
+      <div class="form-label">Date they lost it</div>
+      <div style="font-size:.85rem;color:var(--muted)">${claim.answers[2]||'—'}</div>
+    </div>`;
+  openModal('review-modal');
+}
+function decideClaim(decision){
+  const claim=state.claims.find(c=>c.id===_reviewClaimId);
+  if(!claim) return;
+  claim.status=decision;
+  if(decision==='approved'){
+    const item=state.items.find(i=>i.id===claim.itemId);
+    const lostItem=state.items.find(i=>i.id===claim.lostItemId);
+    if(item) item.status='claimed';
+    if(lostItem) lostItem.status='claimed';
+    save('items');
+  }
+  save('claims');
+  addNotif(claim.claimantId,`Your claim was ${decision}`,'claim',claim.id);
+  updateNotifBadge();
+  closeModal('review-modal');
+  toast(decision==='approved'?'success':'info',`Claim ${decision}`);
+  renderDashboard();
+}
+
+// ── ITEM DETAIL MODAL ──────────────────────────────────────
+function openItemDetail(id){
+  const item=state.items.find(i=>i.id===id);
+  if(!item) return;
+  const myMatches=state.matches.filter(m=>m.lostId===id||m.foundId===id);
+  const myClaims=state.claims.filter(c=>c.itemId===id);
+  const isOwner=state.user&&item.userId===state.user.id;
+  document.getElementById('dm-title').textContent=item.title;
+  document.getElementById('dm-body').innerHTML=`
+    <div style="display:flex;gap:.5rem;margin-bottom:1.4rem;flex-wrap:wrap">
+      <span class="badge badge-${item.type}">${item.type}</span>
+      ${statusBadgeHTML(item.status)}
+    </div>
+    ${item.userName?`<div style="font-size:.72rem;color:var(--hint);margin-bottom:1rem">Reported by <strong style="color:var(--muted)">${item.userName}</strong></div>`:''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+      <div><div class="form-label">Category</div><div>${item.category||'—'}</div></div>
+      <div><div class="form-label">Location</div><div>${item.location||'—'}</div></div>
+      <div><div class="form-label">Date</div><div>${formatDate(item.date)||'—'}</div></div>
+      <div><div class="form-label">Colors</div><div>${(item.colors||[]).join(', ')||'—'}</div></div>
+    </div>
+    ${item.description?`<div class="form-label" style="margin-bottom:.4rem">Description</div>
+    <div style="font-size:.85rem;color:var(--muted);line-height:1.65;padding:.9rem;background:var(--card);border:1px solid var(--border);margin-bottom:1.5rem">${item.description}</div>`:''}
+    ${myMatches.length?`
+      <div class="form-label" style="margin-bottom:.8rem">Potential matches (${myMatches.length})</div>
+      ${myMatches.map(m=>{
+        const other=state.items.find(i=>i.id===(m.lostId===id?m.foundId:m.lostId));
+        return other?`<div style="padding:.8rem;background:var(--card);border:1px solid var(--border);margin-bottom:.6rem;cursor:pointer;font-size:.82rem;display:flex;justify-content:space-between" onclick="closeModal('detail-modal');goto('match')">
+          <span>${other.title} · ${other.location||'—'}</span>
+          <span style="color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:1.1rem">${m.score}</span>
+        </div>`:'';
+      }).join('')}
+    `:''}
+    ${isOwner&&myClaims.filter(c=>c.status==='pending').length?`
+      <div class="form-label" style="margin-bottom:.8rem">Pending claims (${myClaims.filter(c=>c.status==='pending').length})</div>
+      ${myClaims.filter(c=>c.status==='pending').map(c=>`
+        <div style="padding:.8rem;background:var(--red-dim);border:1px solid rgba(217,112,112,.2);margin-bottom:.6rem;display:flex;justify-content:space-between;align-items:center;font-size:.82rem">
+          <span>${c.claimantName} is claiming this item</span>
+          <button class="btn btn-gold btn-xs" onclick="closeModal('detail-modal');openClaimReview('${c.id}')">Review →</button>
+        </div>`).join('')}
+    `:''}
+    <div style="display:flex;gap:.8rem;margin-top:1rem;flex-wrap:wrap">
+      ${isOwner?`<button class="btn btn-danger btn-sm" onclick="deleteItem('${item.id}')">Delete item</button>`:''}
+      ${isOwner&&item.status!=='closed'?`<button class="btn btn-ghost btn-sm" onclick="closeItem('${item.id}')">Mark closed</button>`:''}
+    </div>`;
+  openModal('detail-modal');
+}
+
+function deleteItem(id){
+  state.items=state.items.filter(i=>i.id!==id);
+  state.matches=state.matches.filter(m=>m.lostId!==id&&m.foundId!==id);
+  save('items');save('matches');
+  closeModal('detail-modal');
+  toast('info','Item removed');
+  renderDashboard();
+}
+function closeItem(id){
+  const item=state.items.find(i=>i.id===id);
+  if(item) item.status='closed';
+  save('items');
+  closeModal('detail-modal');
+  toast('info','Item closed');
+  renderDashboard();
+}
+
+// ── REPORT FORM ────────────────────────────────────────────
+let _rStep=0;
+let _rType=null;
+let _rColors=[];
+
+function initReport(){
+  _rStep=0;_rType=null;_rColors=[];
+  document.getElementById('r-title').value='';
+  document.getElementById('r-cat').value='';
+  document.getElementById('r-desc').value='';
+  document.getElementById('r-loc').value='';
+  document.getElementById('r-date').value=new Date().toISOString().split('T')[0];
+  document.querySelectorAll('.color-chip').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('tc-lost').classList.remove('selected');
+  document.getElementById('tc-found').classList.remove('selected');
+  showReportStep(0);
+  syncPreview();
+}
+
+function showReportStep(n){
+  _rStep=n;
+  document.querySelectorAll('.report-step').forEach((s,i)=>s.classList.toggle('active',i===n));
+  [0,1,2,3,4].forEach(i=>{
+    const d=document.getElementById('sd'+i);
+    d.classList.toggle('active',i===n);
+    d.classList.toggle('done',i<n);
+  });
+  document.getElementById('step-num-label').textContent=`Step ${String(n+1).padStart(2,'0')} / 05`;
+  if(n===4) buildReviewSummary();
+}
+
+function selectType(t){
+  _rType=t;
+  document.getElementById('tc-lost').classList.toggle('selected',t==='lost');
+  document.getElementById('tc-found').classList.toggle('selected',t==='found');
+  syncPreview();
+}
+
+function toggleColor(el,color){
+  el.classList.toggle('selected');
+  if(el.classList.contains('selected')) _rColors.push(color);
+  else _rColors=_rColors.filter(c=>c!==color);
+  syncPreview();
+}
+
+function nextStep(){
+  if(_rStep===0&&!_rType){toast('error','Please select lost or found');return}
+  if(_rStep===1){
+    if(!document.getElementById('r-title').value.trim()){toast('error','Please enter a title');return}
+    if(!document.getElementById('r-cat').value){toast('error','Please select a category');return}
+  }
+  if(_rStep===3){
+    if(!document.getElementById('r-loc').value.trim()){toast('error','Please enter a location');return}
+    if(!document.getElementById('r-date').value){toast('error','Please enter a date');return}
+  }
+  showReportStep(_rStep+1);
+}
+function prevStep(){if(_rStep>0)showReportStep(_rStep-1)}
+
+function syncPreview(){
+  const t=_rType||'lost';
+  document.getElementById('pv-type').innerHTML=`<span class="badge badge-${t}">${t}</span><span class="badge badge-searching" style="margin-left:.3rem">Open</span>`;
+  document.getElementById('pv-title').textContent=document.getElementById('r-title')?.value||'Item title';
+  document.getElementById('pv-cat').textContent=document.getElementById('r-cat')?.value||'Category';
+  document.getElementById('pv-desc').textContent=document.getElementById('r-desc')?.value||'A description will appear here as you type…';
+  document.getElementById('pv-loc').textContent='📍 '+(document.getElementById('r-loc')?.value||'Location');
+  document.getElementById('pv-date').textContent='📅 '+(document.getElementById('r-date')?.value||'—');
+  const colors=_rColors.length?_rColors.map(c=>`<span class="preview-color-chip">${c}</span>`).join(''):'';
+  document.getElementById('pv-colors').innerHTML=colors;
+}
+
+function buildReviewSummary(){
+  document.getElementById('review-summary').innerHTML=`
+    <div style="display:grid;gap:.9rem">
+      <div style="display:flex;gap:.5rem">${`<span class="badge badge-${_rType}">${_rType}</span>`}<span class="badge badge-searching">Searching</span></div>
+      <div style="font-family:'DM Serif Display',serif;font-size:1.3rem">${document.getElementById('r-title').value}</div>
+      <div style="font-size:.78rem;color:var(--muted)">${document.getElementById('r-cat').value} ${_rColors.length?'· '+_rColors.join(', '):''}</div>
+      ${document.getElementById('r-desc').value?`<div style="font-size:.8rem;color:var(--hint);line-height:1.6">${document.getElementById('r-desc').value}</div>`:''}
+      <div style="font-size:.78rem;color:var(--muted);display:flex;gap:1.5rem;flex-wrap:wrap">
+        <span>📍 ${document.getElementById('r-loc').value}</span>
+        <span>📅 ${document.getElementById('r-date').value}</span>
+      </div>
+    </div>`;
+}
+
+function submitItem(){
+  if(!state.user){
+    toast('info','Please sign in to submit a report');
+    openModal('auth-modal');
+    return;
+  }
+  const btn=document.getElementById('submit-btn');
+  btn.textContent='Submitting…';btn.disabled=true;
+  const item={
+    id:uid(),
+    type:_rType,
+    title:document.getElementById('r-title').value.trim(),
+    category:document.getElementById('r-cat').value,
+    description:document.getElementById('r-desc').value.trim(),
+    colors:[..._rColors],
+    location:document.getElementById('r-loc').value.trim(),
+    date:document.getElementById('r-date').value,
+    status:'searching',
+    userId:state.user.id,
+    userName:state.user.name,
+    createdAt:ts(),
+  };
+  state.items.push(item);
+  save('items');
+  const matchCount=runMatching(item);
+  toast('success','Item reported!');
+  if(matchCount>0) setTimeout(()=>toast('info',`✦ ${matchCount} potential match${matchCount>1?'es':''} found!`),800);
+  btn.textContent='Submit report ✓';btn.disabled=false;
+  goto('dashboard');
+}
+
+// ── DEMO DATA ──────────────────────────────────────────────
+function loadDemo(){
+  if(!state.user){openModal('auth-modal');toast('info','Sign in first to load demo data');return}
+  const demoItems=[
+    {id:uid(),type:'lost',title:'Sony WH-1000XM5 headphones',category:'Electronics',description:'Black over-ear noise cancelling headphones. Has a small scratch on the right ear cup. Name written on the inside band.',colors:['Black'],location:'Central Park, near Bethesda Fountain',date:'2025-03-14',status:'searching',userId:state.user.id,userName:state.user.name,createdAt:ts()-864e5*3},
+    {id:uid(),type:'found',title:'Black over-ear headphones, Sony',category:'Electronics',description:'Found on a bench near the fountain. Appear to be Sony headphones, slightly worn. Locked in case.',colors:['Black'],location:'Central Park bench, east side',date:'2025-03-16',status:'searching',userId:state.user.id,userName:state.user.name,createdAt:ts()-864e5*2},
+    {id:uid(),type:'lost',title:'Set of brass apartment keys',category:'Keys',description:'Three keys on a red lanyard. One key has a blue rubber cap.',colors:['Gold','Red'],location:'Brooklyn Bridge park area',date:'2025-03-11',status:'searching',userId:state.user.id,userName:state.user.name,createdAt:ts()-864e5*5},
+    {id:uid(),type:'found',title:'Brass keys with red tag',category:'Keys',description:'Found near DUMBO waterfront. Three keys, one with a colorful rubber cover.',colors:['Gold'],location:'DUMBO waterfront, Brooklyn',date:'2025-03-12',status:'searching',userId:state.user.id,userName:state.user.name,createdAt:ts()-864e5*4},
+    {id:uid(),type:'lost',title:'Vintage Seiko watch',category:'Jewellery / Watch',description:'Silver Seiko 5 automatic. Worn leather strap with "To James" engraved on the back.',colors:['Silver','Brown'],location:'Grand Central Terminal',date:'2025-03-16',status:'searching',userId:state.user.id,userName:state.user.name,createdAt:ts()-864e5*1},
+    {id:uid(),type:'found',title:'Tortoise-shell prescription glasses',category:'Electronics',description:'Tortoise-shell frame glasses in a black hard case. Fairly strong prescription.',colors:['Brown'],location:'MoMA, 2nd floor gallery',date:'2025-03-09',status:'searching',userId:state.user.id,userName:state.user.name,createdAt:ts()-864e5*6},
+  ];
+  demoItems.forEach(item=>{state.items.push(item);});
+  save('items');
+  let total=0;
+  demoItems.forEach(item=>{total+=runMatching(item);});
+  toast('success',`Demo data loaded — ${demoItems.length} items, ${total} matches found`);
+  renderDashboard();
+  renderHome();
+}
+
+// ── MODALS ─────────────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open')});
+});
+
+// ── TOAST ──────────────────────────────────────────────────
+function toast(type,msg){
+  const wrap=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${type==='success'?'✓':type==='error'?'✗':'◈'}</span>${msg}`;
+  wrap.appendChild(t);
+  setTimeout(()=>{t.style.animation='toastIn .35s reverse forwards';setTimeout(()=>t.remove(),350)},3500);
+}
+
+// ── UTILS ──────────────────────────────────────────────────
+function formatDate(d){
+  if(!d) return '—';
+  try{return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}catch{return d}
+}
+function timeAgo(t){
+  const d=(Date.now()-t)/1000;
+  if(d<60) return 'just now';
+  if(d<3600) return Math.floor(d/60)+'m ago';
+  if(d<86400) return Math.floor(d/3600)+'h ago';
+  return Math.floor(d/86400)+'d ago';
+}
+
+// ── CANVAS PARTICLES ───────────────────────────────────────
+(function(){
+  const cv=document.getElementById('canvas');
+  const cx=cv.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  resize();addEventListener('resize',resize);
+  for(let i=0;i<90;i++) pts.push({x:Math.random()*99,y:Math.random()*99,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,r:Math.random()*1.2+.3,a:Math.random()*.25+.05,p:Math.random()*Math.PI*2});
+  function frame(){
+    cx.clearRect(0,0,W,H);
+    const pw=W/100,ph=H/100;
+    pts.forEach((p,i)=>{
+      p.x+=p.vx;p.y+=p.vy;p.p+=.018;
+      if(p.x<0||p.x>100)p.vx*=-1;
+      if(p.y<0||p.y>100)p.vy*=-1;
+      cx.beginPath();cx.arc(p.x*pw,p.y*ph,p.r,0,Math.PI*2);
+      cx.fillStyle=`rgba(201,182,122,${p.a*(.7+.3*Math.sin(p.p))})`;cx.fill();
+      pts.slice(i+1).forEach(q=>{
+        const dx=(p.x-q.x)*pw,dy=(p.y-q.y)*ph,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<90){cx.beginPath();cx.moveTo(p.x*pw,p.y*ph);cx.lineTo(q.x*pw,q.y*ph);
+          cx.strokeStyle=`rgba(201,182,122,${(1-d/90)*.045})`;cx.lineWidth=.5;cx.stroke()}
+      });
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// ── NAV SCROLL ─────────────────────────────────────────────
+addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>40));
+
+addEventListener('scroll',()=>{
+  const y=scrollY;
+  document.querySelectorAll('.hf').forEach((el,i)=>{el.style.transform=`translateY(${y*(.12+i*.04)}px)`});
+});
+
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.nav-notif')&&!e.target.closest('.notif-dropdown')){
+    document.getElementById('notif-dropdown').classList.remove('open');
+  }
+});
+
+// ── INIT ───────────────────────────────────────────────────
+(function init(){
+  if(state.user){
+    document.getElementById('nl-auth').textContent=`${state.user.name.split(' ')[0]} · Sign out`;
+    document.getElementById('filter-mine-btn').style.display='inline-flex';
+    updateNotifBadge();
+  }
+  const hash=location.hash.replace('#','');
+  const validPages=['home','dashboard','report','match','claim'];
+  goto(validPages.includes(hash)?hash:'home');
+  document.getElementById('r-date').value=new Date().toISOString().split('T')[0];
+})();
+
+const _origGoto=goto;
+window.goto=function(page){
+  if(page==='report') initReport();
+  _origGoto(page);
+};
+</script>
+</body>
+</html>
